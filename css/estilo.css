@@ -1,0 +1,230 @@
+/* Portafolio de Jonathan Mora. Un solo tema (oscuro), un solo color (su azul), esquinas rectas en todo. */
+
+@font-face { font-family: "Poppins"; src: url(../fonts/poppins-400.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Poppins"; src: url(../fonts/poppins-600.woff2) format("woff2"); font-weight: 600; font-display: swap }
+
+:root {
+  --fondo: #0B0C0E; --letra: #F4F5F7; --letra-2: #A7ACB7; --blanco: #FDFDFD;
+  --azul: #1053FF; --azul-claro: #CBDBFF; /* el claro es para foco y letra pequena: el azul puro no contrasta lo suficiente */
+  --margen: clamp(16px, 3.2vw, 56px); --barra: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box }
+html { color-scheme: dark; background: var(--fondo); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable }
+body { margin: 0; background: var(--fondo); color: var(--letra); font-family: "Poppins", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased }
+h1, h2, h3, p, figure { margin: 0 }
+img, canvas, picture { display: block }
+a { color: inherit; text-decoration: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+:focus-visible { outline: 2px solid var(--azul-claro); outline-offset: 4px }
+
+/* Menu */
+.barra { height: var(--barra); padding: 0 var(--margen); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 15px; white-space: nowrap }
+.barra nav { display: flex; gap: clamp(16px, 2vw, 32px); color: var(--letra-2) }
+.nombre { font-weight: 600 }
+
+.cta { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; background: var(--letra); color: var(--fondo); font-size: 16px; font-weight: 600; white-space: nowrap }
+.cta:active { transform: translateY(1px) }
+
+/* Apertura: la frase arriba, la tira de videos abajo, y el personaje asomado detras de la tira.
+   svh y no dvh: asi nada salta cuando el celular esconde su barra. */
+.apertura {
+  --cabeza: clamp(84px, 7.2vw, 128px); --titulo: clamp(36px, 4.3vw, 76px); --arriba: clamp(16px, calc((100svh - 640px) * .3), 96px); --hueco: 8px; --corte: 24px;
+  min-height: max(480px, calc(100svh - var(--barra))); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--cabeza) * .8 + 12px);
+  padding: var(--arriba) var(--margen) 20px;
+}
+h1 { font-size: var(--titulo); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; white-space: nowrap }
+.caja { display: inline-block; padding: 0 .2em .02em; background: var(--azul); color: var(--blanco); line-height: 1.16 }
+.sigue { display: flex; align-items: center; gap: 28px; margin-top: 18px; font-size: clamp(16px, 1.4vw, 21px) }
+
+.mesa { position: relative; container-type: inline-size }
+.tira {
+  /* alto con el que caben todas: ancho libre sobre la suma de proporciones (4 verticales y 1 horizontal) */
+  --alto: min(calc((100cqw - 2 * var(--hueco) - 2 * var(--corte)) / 4.0278), 50svh);
+  display: flex; gap: var(--corte); touch-action: pan-y;
+}
+.grupo { flex: none; transition: opacity .16s linear }
+.cuadros { display: flex; gap: var(--hueco) }
+.marco { position: relative; display: block; height: var(--alto); aspect-ratio: 9/16; overflow: hidden; background: #17191D }
+.marco.ancho { aspect-ratio: 16/9 }
+.marco:focus-visible { outline: none }
+.marco:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--azul-claro) }
+.marco img, .marco canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.marco canvas[hidden] { display: none }
+@media (prefers-reduced-motion: no-preference) { .marco[data-tira="saludo"] { background: #17191D url(../img/saludo_inicio.webp) center/cover } } /* primer cuadro, mientras llega el saludo */
+figcaption, .pie { width: max-content; margin-top: 10px; font-size: 14px; line-height: 20px; color: var(--letra-2) }
+
+/* Al senalar una palabra de la frase, quedan encendidas solo las piezas que la prueban */
+.apertura:has(.caja[data-grupo="anuncios"]:focus-visible) .grupo:not([data-grupo="anuncios"]),
+.apertura:has(.caja[data-grupo="cortos"]:focus-visible) .grupo:not([data-grupo="cortos"]) { opacity: .28 }
+@media (hover: hover) {
+  .apertura:has(.caja[data-grupo="anuncios"]:hover) .grupo:not([data-grupo="anuncios"]),
+  .apertura:has(.caja[data-grupo="cortos"]:hover) .grupo:not([data-grupo="cortos"]) { opacity: .28 }
+}
+
+/* El personaje. Su punto de apoyo es el borde de arriba de la tira; js/apertura.js lo lleva a la pieza que se mira */
+.personaje { position: absolute; z-index: 1; top: 0; left: 78%; width: 0; height: 0; pointer-events: none }
+.asoma { position: absolute; bottom: 0; left: calc(var(--cabeza) / -2); width: var(--cabeza); height: calc(var(--cabeza) * .8); overflow: hidden }
+.cara { position: relative; transition: transform .18s cubic-bezier(.16, 1, .3, 1) }
+.cara img { width: 100%; height: auto }
+.ojo { position: absolute; top: 56.8%; left: 31.5%; width: 24%; aspect-ratio: 1; margin: -12% 0 0 -12%; border-radius: 50%; background: var(--blanco); transform: translate(calc(var(--mira-x, -.9) * 26%), calc(var(--mira-y, .35) * 26%)) scaleY(var(--abre, 1)); transition: transform .09s ease-out }
+.ojo + .ojo { left: 67.1% }
+.mano { position: absolute; left: calc(var(--cabeza) * var(--lado, -.74)); width: calc(var(--cabeza) * .36); aspect-ratio: 1; margin: calc(var(--cabeza) * -.18) 0 0 calc(var(--cabeza) * -.18); border: max(2px, calc(var(--cabeza) * .026)) solid var(--blanco); border-radius: 50%; background: #000; transition: transform .18s cubic-bezier(.16, 1, .3, 1) }
+.mano + .mano { --lado: .74 }
+.agachado :is(.cara, .mano) { transition: transform .09s ease-in }
+.agachado .cara { transform: translateY(100%) }
+.agachado .mano { transform: scale(0) }
+
+/* Secciones */
+.seccion { padding: clamp(80px, 17svh, 152px) var(--margen) }
+h2 { font-size: clamp(28px, 2.9vw, 52px); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance }
+h3 { font-size: 20px; font-weight: 600; line-height: 1.3 }
+.cabeza p { margin-top: 12px; font-size: clamp(16px, 1.25vw, 20px); text-wrap: pretty }
+.ficha p { margin-top: 4px; max-width: 46ch; font-size: 17px; text-wrap: pretty }
+.ficha .con { margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--letra-2) }
+
+/* Un video: la imagen completa abre el reproductor, y la caja azul dice cuanto dura */
+.ver { position: relative; display: block; overflow: hidden; background: #17191D }
+.ver img { width: 100%; height: 100%; object-fit: cover }
+.ver canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.ver canvas[hidden] { display: none }
+.reproducir { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; background: var(--azul); color: var(--blanco); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; transform-origin: 0 100%; transition: transform .18s cubic-bezier(.16, 1, .3, 1) }
+.reproducir::before { content: ""; width: 14px; height: 16px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%) }
+.ver:focus-visible { outline: none }
+.ver:focus-visible::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--azul-claro) }
+
+/* Anuncios: Rodi es vertical y deja aire arriba de LIMO; ahi va el titulo, y los dos videos terminan a la misma altura */
+.anuncios { display: grid; grid-template: "cabeza rodi" 1fr "limo rodi" auto "texto-limo texto-rodi" auto / minmax(0, 2.5fr) minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px }
+.cabeza { grid-area: cabeza }
+.pieza { display: contents }
+.limo .ver { grid-area: limo; aspect-ratio: 16/9 } .limo .ficha { grid-area: texto-limo }
+.rodi .ver { grid-area: rodi; aspect-ratio: 9/16 } .rodi .ficha { grid-area: texto-rodi }
+
+/* Cortos: los dos videos crecen hasta llenar el alto de la pantalla; los textos van a la izquierda, en el mismo orden */
+.cortos { --ancho: min(27vw, (100svh - 40px) * .5625); display: grid; grid-template: "cabeza cabeza nfcore money" 1fr "texto-nfcore texto-money nfcore money" auto / minmax(0, 1fr) minmax(0, 1fr) var(--ancho) var(--ancho); gap: 24px; scroll-margin-top: 16px }
+.corto { display: contents }
+.corto .ver { aspect-ratio: 9/16 }
+#nfcore .ver { grid-area: nfcore } #nfcore .ficha { grid-area: texto-nfcore }
+#moneyguy2 .ver { grid-area: money } #moneyguy2 .ficha { grid-area: texto-money }
+
+/* Escena: el texto a la izquierda, la toma en grande a la derecha y debajo la linea real de la escena, a todo el ancho.
+   La toma crece hasta donde la linea todavia cabe en la misma pantalla */
+.escena { display: grid; grid-template: "cabeza visor" 1fr "ficha visor" auto "corte corte" auto / minmax(0, 1fr) clamp(420px, calc((100svh - 128px - (100vw - 2 * var(--margen)) / 9) * 1.7778), 64%); gap: 24px 48px; scroll-margin-top: 16px }
+.visor { grid-area: visor; aspect-ratio: 16/9 }
+.escena .ficha { grid-area: ficha }
+.corte { grid-area: corte }
+.linea { position: relative; container-type: inline-size }
+.linea img { width: 100%; height: auto; aspect-ratio: 9 }
+.linea svg { display: block; width: 100%; height: 20px; margin-top: 6px }
+.linea path { fill: var(--azul); stroke: var(--fondo); stroke-width: 2px; vector-effect: non-scaling-stroke } /* el borde separa los tramos seguidos */
+.linea i { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--blanco); transform: translateX(calc(var(--x) * 1cqw - 1px)) }
+.linea:has(input:focus-visible)::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--azul-claro); pointer-events: none }
+.corte figcaption { width: auto; text-wrap: pretty }
+
+/* Como trabajo: una toma de LIMO en tres etapas, a todo el ancho. --x es el centro de la franja del medio (de -17 a 117);
+   de entrada, la primera frontera parte la cara del personaje entre la maqueta y la imagen */
+.proceso { scroll-margin-top: 16px }
+.etapas { --x: 64.7; margin: 32px calc(-1 * var(--margen)) 0 }
+.barrido { position: relative; aspect-ratio: 2.2; overflow: hidden; background: #17191D; container-type: inline-size }
+.barrido img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.barrido .imagen { clip-path: inset(0 calc(83.33% - var(--x) * 1%) 0 0) }
+.barrido .maqueta { clip-path: inset(0 calc(116.67% - var(--x) * 1%) 0 0) }
+.barrido i { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--blanco); transform: translateX(calc((var(--x) - 16.67) * 1cqw - 1px)) }
+.barrido i + i { transform: translateX(calc((var(--x) + 16.67) * 1cqw - 1px)) }
+.barrido input, .linea input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
+.barrido:has(input:focus-visible)::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--azul-claro); pointer-events: none }
+.etapas figcaption { position: relative; width: auto; height: 20px; margin-top: 12px; container-type: inline-size } /* cada nombre sigue a su franja */
+.etapas span { --i: max(0, var(--x) - 16.67); --f: min(100, var(--x) + 16.67); position: absolute; left: 0; white-space: nowrap; transform: translateX(calc((var(--a) + var(--b)) / 2 * 1cqw - 50%)); opacity: clamp(0, (var(--b) - var(--a) - 6) / 4, 1) }
+.etapas span:nth-child(1) { --a: 0; --b: var(--i) }
+.etapas span:nth-child(2) { --a: var(--i); --b: var(--f) }
+.etapas span:nth-child(3) { --a: var(--f); --b: 100 }
+.decisiones { display: grid; grid-template-columns: repeat(2, minmax(0, 27rem)); gap: 24px 64px; margin-top: 40px }
+.arreglos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr); align-items: end; gap: 24px; margin-top: clamp(64px, 12svh, 112px) }
+.arreglos figure > :first-child { display: block; width: 100%; height: auto; aspect-ratio: 9/16; object-fit: cover }
+
+/* Escenas del juego: una grande y tres al lado, que abren el video en su momento */
+.animacion { scroll-margin-top: 16px }
+.escenas { display: grid; grid-template-columns: minmax(0, 3.17fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px }
+.escenas .ver:first-child { grid-row: 1 / -1; aspect-ratio: 16/9 }
+.escenas .ver:not(:first-child) { min-height: 0 }
+.escenas .ver:not(:first-child) img { position: absolute; inset: 0 }
+
+/* El experimento va aparte, mas chico, del ancho de las escenas pequenas */
+.experimento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.17fr); gap: 24px; margin-top: clamp(48px, 10svh, 88px) }
+.experimento .ver { aspect-ratio: 4/5 }
+.experimento .ficha { align-self: end }
+
+/* Contacto: el personaje vuelve, ahora sostiene el boton */
+.contacto { min-height: 78svh; padding: clamp(80px, 17svh, 152px) var(--margen) 40px; display: flex; flex-direction: column; align-items: flex-start }
+.contacto h2 { max-width: 11em; font-size: clamp(32px, 4.3vw, 76px); line-height: 1.12; letter-spacing: -.025em }
+:lang(es) .contacto h2 { max-width: 13em }
+.contacto > p { max-width: 34ch; margin-top: 18px; font-size: clamp(17px, 1.4vw, 21px); text-wrap: pretty }
+.escribe { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin: 88px 0 72px }
+.sostiene { --cabeza: 72px; position: relative }
+.sostiene .cta { position: relative; height: 56px; padding: 0 34px; font-size: 18px }
+.sostiene .personaje { left: 50%; --mira-x: 0; --mira-y: .5 }
+.correo { font-size: clamp(17px, 1.4vw, 21px); user-select: all }
+.redes { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: auto; font-size: 15px; color: var(--letra-2) }
+
+/* Reproductor: ocupa toda la pantalla y se arma solo al abrirlo */
+.cine { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fondo); color: var(--letra) }
+.cine[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) }
+.cine::backdrop { background: var(--fondo) }
+.pantalla { place-self: center; width: min(100% - 2 * var(--margen), (100dvh - var(--barra) - 24px) * var(--forma, 1.7778)); aspect-ratio: var(--forma, 1.7778); margin-bottom: 24px; background: #17191D }
+.pantalla > * { display: block; width: 100%; height: 100%; border: 0 }
+.cerrar { height: 48px; padding-left: 24px; font-weight: 600 }
+html:has(.cine[open]) { overflow: hidden }
+
+@media (hover: hover) {
+  .ver:hover .reproducir { transform: scale(1.12) }
+  .cerrar:hover { color: var(--azul-claro) }
+  .barra nav a:hover, .redes a:hover { color: var(--letra) }
+  .cta:hover { background: var(--blanco) }
+  .caja:hover { background: #2A66FF }
+}
+
+/* Celular, tableta y ventanas casi cuadradas: videos mas altos que se deslizan de lado, con el personaje quieto en el centro */
+@media (max-width: 959px), (max-aspect-ratio: 3/2) {
+  .apertura { --cabeza: clamp(76px, 9vw, 104px); --titulo: clamp(36px, 6vw, 72px); --corte: 16px; padding-bottom: 14px }
+  .sigue { flex-wrap: wrap; gap: 18px 28px; margin-top: 12px }
+  .mesa { margin: 0 calc(-1 * var(--margen)) }
+  .tira { --alto: clamp(210px, calc(100svh - 330px - var(--cabeza)), 52svh); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; padding: 0 calc(50cqw - var(--alto) * .28) 0 var(--margen); scroll-padding-left: var(--margen) }
+  .tira::-webkit-scrollbar { display: none }
+  figcaption { position: sticky; left: 0 }
+  .personaje { left: 50% }
+  .anuncios { grid-template: "cabeza cabeza" auto "limo limo" auto "texto-limo texto-limo" auto "rodi texto-rodi" auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 20px }
+  .limo .ver, .rodi .ver { margin-top: 20px } .limo .ver { margin-inline: calc(-1 * var(--margen)) }
+  .rodi .ficha { align-self: end }
+  .escena { grid-template: "cabeza" "visor" "corte" "ficha" / minmax(0, 1fr); gap: 0 }
+  .visor, .linea { margin-inline: calc(-1 * var(--margen)) } .visor { margin-top: 32px } .corte { margin-top: 8px } .corte figcaption { position: static } .escena .ficha { margin-top: 28px }
+  .experimento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .arreglos { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 48px } .arreglos .ficha:last-child { grid-column: span 2 }
+}
+@media (max-width: 1199px) { .cortos { grid-template: "cabeza nfcore money" 1fr "texto-nfcore nfcore money" auto "texto-money nfcore money" auto / minmax(0, 1fr) var(--ancho) var(--ancho) } }
+@media (max-width: 899px) { .cortos { grid-template: "cabeza cabeza" auto "nfcore money" auto "texto-nfcore texto-money" auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 20px } .cortos .ver { margin-top: 12px } }
+@media (max-width: 719px) {
+  .barra nav a:not([hreflang]) { display: none }
+  .anuncios { grid-template: "cabeza" "limo" "texto-limo" "rodi" "texto-rodi" / minmax(0, 1fr) }
+  .linea img { aspect-ratio: 390/96 } .linea svg { height: 16px }
+  .etapas { --x: 62.2 } .barrido { aspect-ratio: 4/5 }
+  .escenas { grid-template: "g g g" auto "a b c" auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-inline: calc(-1 * var(--margen)) }
+  .escenas .ver:first-child { grid-area: g } .escenas .ver:not(:first-child) { aspect-ratio: 16/9 }
+  .experimento { grid-template-columns: minmax(0, 1fr); gap: 20px }
+  .decisiones { grid-template-columns: minmax(0, 1fr); margin-top: 32px }
+  .arreglos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px } .arreglos .ficha, .arreglos .ficha:last-child, #presentacion { grid-column: 1 / -1 } #presentacion { margin-top: 28px }
+  .cortos { grid-template: "cabeza" "nfcore" "texto-nfcore" "money" "texto-money" / minmax(0, 1fr) } #moneyguy2 .ver { margin-top: 28px }
+  .pantalla { width: min(100%, (100dvh - var(--barra) - 16px) * var(--forma, 1.7778)) }
+  .apertura { --titulo: clamp(32px, 9.2vw, 48px) }
+  h1 { line-height: 1.3; white-space: normal; max-width: 11em }
+  /* lo que queda libre despues de la barra, la frase en dos lineas, el boton y el personaje */
+  .tira { --alto: clamp(210px, calc(100svh - 292px - var(--arriba) - 2.6 * var(--titulo)), 52svh) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html, .tira { scroll-behavior: smooth }
+  .cine[open] { animation: aparece .18s linear }
+}
+@keyframes aparece { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }
