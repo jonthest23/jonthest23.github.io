@@ -9,6 +9,7 @@ const VIDEOS = {
   democracia: { titulo: document.documentElement.lang === 'es' ? 'Democracia sin enredos' : 'Democracy made simple', instagram: 'DVBjSJEj62-' },
   nfcore: { titulo: 'NF Core', forma: 9 / 16, youtube: 'e8zXHr4cYgs' },
   moneyguy2: { titulo: 'Money_Guy7', forma: 9 / 16, youtube: 'TU-V4oRTojQ' },
+  mistake: { titulo: 'Mistake', forma: 9 / 16, youtube: 'YFikxjBo1Sk' },
   accidental: { titulo: 'Accidental Art', forma: 16 / 9, youtube: 'ZvEsjWOAXRo' },
   presentacion: { titulo: document.documentElement.lang === 'es' ? 'La presentación de mi canal' : 'My channel intro', forma: 9 / 16, youtube: 'siz1yHNoN-8', subtitulos: true },
   biomas: { titulo: 'Echo of the Biomes', forma: 16 / 9, youtube: 'TCoTRdZc0lU', subtitulos: true },
