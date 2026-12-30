@@ -102,6 +102,15 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3 }
 .limo .ver { grid-area: limo; aspect-ratio: 16/9 } .limo .ficha { grid-area: texto-limo }
 .rodi .ver { grid-area: rodi; aspect-ratio: 9/16 } .rodi .ficha { grid-area: texto-rodi }
 
+/* Reels: uno grande y dos chicos. Cada texto va a la derecha de su video, y todo cabe en una pantalla */
+.reels { --ancho: min(27vw, (100svh - 40px) * .5625); --chico: calc(var(--ancho) * .57); display: grid; grid-template: "samuel cabeza cabeza cabeza cabeza" auto "samuel texto-samuel texto-samuel texto-samuel texto-samuel" 1fr "samuel votar texto-votar democracia texto-democracia" auto / var(--ancho) var(--chico) minmax(0, 1fr) var(--chico) minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px }
+.reel { display: contents }
+.reel .ver { aspect-ratio: 9/16 }
+#samuel .ver { grid-area: samuel } #samuel .ficha { grid-area: texto-samuel }
+#votar .ver { grid-area: votar } #votar .ficha { grid-area: texto-votar; align-self: end }
+#democracia .ver { grid-area: democracia } #democracia .ficha { grid-area: texto-democracia; align-self: end }
+:is(#votar, #democracia) .reproducir { height: 44px; padding: 0 14px; font-size: 16px }
+
 /* Cortos: los dos videos crecen hasta llenar el alto de la pantalla; los textos van a la izquierda, en el mismo orden */
 .cortos { --ancho: min(27vw, (100svh - 40px) * .5625); display: grid; grid-template: "cabeza cabeza nfcore money" 1fr "texto-nfcore texto-money nfcore money" auto / minmax(0, 1fr) minmax(0, 1fr) var(--ancho) var(--ancho); gap: 24px; scroll-margin-top: 16px }
 .corto { display: contents }
@@ -173,6 +182,7 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3 }
 .cine[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) }
 .cine::backdrop { background: var(--fondo) }
 .pantalla { place-self: center; width: min(100% - 2 * var(--margen), (100dvh - var(--barra) - 24px) * var(--forma, 1.7778)); aspect-ratio: var(--forma, 1.7778); margin-bottom: 24px; background: #17191D }
+.pantalla.post { width: min(100% - 2 * var(--margen), 540px, (100dvh - var(--barra) - 80px) / 1.25); height: calc(100dvh - var(--barra) - 24px); aspect-ratio: auto } /* tarjeta de Instagram: 56px de cabecera y el video en 4:5 */
 .pantalla > * { display: block; width: 100%; height: 100%; border: 0 }
 .cerrar { height: 48px; padding-left: 24px; font-weight: 600 }
 html:has(.cine[open]) { overflow: hidden }
@@ -202,6 +212,11 @@ html:has(.cine[open]) { overflow: hidden }
   .experimento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
   .arreglos { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 48px } .arreglos .ficha:last-child { grid-column: span 2 }
 }
+@media (max-width: 1199px) {
+  .reels { grid-template: "cabeza cabeza cabeza" auto "samuel votar democracia" auto / minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; max-width: calc((100svh - 40px) * 1.32 + 48px); row-gap: 32px }
+  .reel { display: flex; flex-direction: column; gap: 16px } .reel .ver { width: 100% } #samuel { grid-area: samuel } #votar { grid-area: votar } #democracia { grid-area: democracia }
+  #samuel .ver, #samuel .ficha, #votar .ver, #votar .ficha, #democracia .ver, #democracia .ficha { grid-area: auto; align-self: auto }
+}
 @media (max-width: 1199px) { .cortos { grid-template: "cabeza nfcore money" 1fr "texto-nfcore nfcore money" auto "texto-money nfcore money" auto / minmax(0, 1fr) var(--ancho) var(--ancho) } }
 @media (max-width: 899px) { .cortos { grid-template: "cabeza cabeza" auto "nfcore money" auto "texto-nfcore texto-money" auto / minmax(0, 1fr) minmax(0, 1fr); row-gap: 20px } .cortos .ver { margin-top: 12px } }
 @media (max-width: 719px) {
@@ -214,8 +229,9 @@ html:has(.cine[open]) { overflow: hidden }
   .experimento { grid-template-columns: minmax(0, 1fr); gap: 20px }
   .decisiones { grid-template-columns: minmax(0, 1fr); margin-top: 32px }
   .arreglos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px } .arreglos .ficha, .arreglos .ficha:last-child, #presentacion { grid-column: 1 / -1 } #presentacion { margin-top: 28px }
+  .reels { grid-template: "cabeza cabeza" auto "samuel samuel" auto "votar democracia" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 40px 12px; max-width: none }
   .cortos { grid-template: "cabeza" "nfcore" "texto-nfcore" "money" "texto-money" / minmax(0, 1fr) } #moneyguy2 .ver { margin-top: 28px }
-  .pantalla { width: min(100%, (100dvh - var(--barra) - 16px) * var(--forma, 1.7778)) }
+  .pantalla { width: min(100%, (100dvh - var(--barra) - 16px) * var(--forma, 1.7778)) } .pantalla.post { width: 100% }
   .apertura { --titulo: clamp(32px, 9.2vw, 48px) }
   h1 { line-height: 1.3; white-space: normal; max-width: 11em }
   /* lo que queda libre despues de la barra, la frase en dos lineas, el boton y el personaje */
